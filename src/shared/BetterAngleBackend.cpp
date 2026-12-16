@@ -2,6 +2,7 @@
 #include "shared/Input.h"
 #include "shared/Logic.h"
 #include "shared/Profile.h"
+#include "shared/Sound.h"
 #include "shared/State.h"
 #include "shared/Updater.h"
 #include <QGuiApplication>
@@ -47,7 +48,7 @@ static BetterAngleBackend *s_backendInstance = nullptr;
 // Sliders call their setters on every tick, and each call used to rewrite the
 // profile + settings JSON. Coalesce those writes into one save shortly after
 // the last change. (The exit path in WinMain and the 30s timer also save.)
-static void ScheduleSave() {
+void ScheduleSave() {
   static QTimer *timer = nullptr;
   if (!timer) {
     timer = new QTimer(QCoreApplication::instance());
@@ -301,8 +302,7 @@ void BetterAngleBackend::setCrosshairOn(bool v) {
     p.showCrosshair = v;
   }
   ScheduleSave();
-  if (v) Beep(750, 50);
-  else Beep(500, 50);
+  PlayCue(v ? 750 : 500, 50);
   emit crosshairChanged();
 }
 
@@ -1330,5 +1330,5 @@ void BetterAngleBackend::setZero() {
   extern float g_currentAngle;
   g_currentAngle = 0.0f;
   g_logic.SetZero();
-  Beep(1000, 80);
+  PlayCue(1000, 80);
 }

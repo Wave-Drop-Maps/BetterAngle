@@ -18,6 +18,7 @@
 #include "shared/Logic.h"
 #include "shared/Overlay.h"
 #include "shared/Profile.h"
+#include "shared/Sound.h"
 #include "shared/State.h"
 #include "shared/Tray.h"
 #include "shared/Updater.h"
@@ -605,21 +606,18 @@ LRESULT CALLBACK HUDWndProc(HWND hWnd, UINT message, WPARAM wParam,
       g_forceRedraw = true;
       if (!g_allProfiles.empty()) {
         g_allProfiles[g_selectedProfileIdx].showCrosshair = g_showCrosshair;
-        g_allProfiles[g_selectedProfileIdx].Save(
-            GetProfilesPath() + g_allProfiles[g_selectedProfileIdx].name +
-            L".json");
       }
-      SaveSettings();
+      // Write to disk shortly after, off the hotkey path (same as the UI).
+      ScheduleSave();
       NotifyBackendCrosshairChanged();
-      // Acoustic Cue: High beep for ON, Low beep for OFF
-      if (g_showCrosshair) Beep(750, 50);
-      else Beep(500, 50);
+      // Acoustic cue: high beep for ON, low beep for OFF (non-blocking).
+      PlayCue(g_showCrosshair ? 750 : 500, 50);
       break;
     case 4:
       g_currentAngle = 0.0f;
       g_logic.SetZero();
-      // Acoustic Cue: Premium reset chime
-      Beep(1000, 80);
+      // Acoustic cue: reset chime (non-blocking).
+      PlayCue(1000, 80);
       break;
     }
     return 0;

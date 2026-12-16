@@ -49,6 +49,10 @@ Item {
         implicitHeight: 36
         font.bold: true
         font.pixelSize: 12
+        // Slight shrink while held so a click registers visually at once.
+        scale: btn.down ? 0.97 : 1.0
+        Behavior on scale { NumberAnimation { duration: 70; easing.type: Easing.OutQuad } }
+        HoverHandler { cursorShape: btn.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
         contentItem: Text {
             text: btn.text
             font: btn.font
@@ -65,6 +69,8 @@ Item {
             border.color: btn.visualFocus ? "#00ffcc" : btn.borderColor
             border.width: 1
             opacity: btn.enabled ? 1.0 : 0.5
+            // Hover eases in; press snaps (see ColorAnimation duration).
+            Behavior on color { ColorAnimation { duration: btn.down ? 0 : 90 } }
         }
     }
 
@@ -88,6 +94,7 @@ Item {
         id: combo
         implicitHeight: 34
         font.pixelSize: 13
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
         contentItem: Text {
             leftPadding: 10
             rightPadding: combo.indicator.width + 6
@@ -141,6 +148,7 @@ Item {
     component DarkSlider: Slider {
         id: sl
         implicitHeight: 28
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
         background: Rectangle {
             x: sl.leftPadding
             y: sl.topPadding + sl.availableHeight / 2 - height / 2
@@ -162,11 +170,14 @@ Item {
             color: sl.pressed ? "#00ffcc" : "#e8e8f0"
             border.color: "#00cca3"
             border.width: 2
+            scale: sl.pressed ? 1.2 : (sl.hovered ? 1.1 : 1.0)
+            Behavior on scale { NumberAnimation { duration: 80 } }
         }
     }
 
     component DarkSwitch: Switch {
         id: sw
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
         indicator: Rectangle {
             implicitWidth: 38; implicitHeight: 20
             x: sw.leftPadding
@@ -174,6 +185,7 @@ Item {
             radius: 10
             color: sw.checked ? "#00a382" : "#2e2e46"
             border.color: sw.checked ? "#00cca3" : "#3a3a55"
+            Behavior on color { ColorAnimation { duration: 120 } }
             Rectangle {
                 x: sw.checked ? parent.width - width - 3 : 3
                 y: 3
@@ -396,6 +408,7 @@ Item {
 
     component TabBtn: TabButton {
         id: tb
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
         contentItem: Text {
             text: tb.text
             color: tb.checked ? "#00ffcc" : (tb.hovered ? "#c8c8d4" : "#7a7a90")
@@ -454,6 +467,8 @@ Item {
                 anchors.fill: parent
                 contentHeight: genCol.implicitHeight + 32
                 clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                pixelAligned: true
                 ScrollBar.vertical: ScrollBar {}
                 Column {
                     id: genCol
@@ -672,6 +687,8 @@ Item {
                 anchors.fill: parent
                 contentHeight: crossCol.implicitHeight + 32
                 clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                pixelAligned: true
                 ScrollBar.vertical: ScrollBar {}
                 Column {
                     id: crossCol
@@ -759,15 +776,25 @@ Item {
                                 return s.length === 1 ? "0" + s : s
                             }
 
+                            // True while we write our own colour to the backend, so
+                            // the change notification doesn't feed back into the
+                            // HSV state. Round-tripping through 8-bit RGB loses the
+                            // hue near black/white and made the handles jump.
+                            property bool _writing: false
+
                             function applyColor() {
                                 var rgb = hsvToRgb(hue, sat, val)
+                                _writing = true
                                 backend.crossColor = Qt.rgba(rgb[0], rgb[1], rgb[2], 1)
+                                _writing = false
                             }
 
                             Component.onCompleted: initFromBackend()
                             Connections {
                                 target: backend
-                                function onCrosshairChanged() { colorPicker.initFromBackend() }
+                                function onCrosshairChanged() {
+                                    if (!colorPicker._writing) colorPicker.initFromBackend()
+                                }
                             }
 
                             // Saturation / value square
@@ -800,6 +827,8 @@ Item {
                                 }
                                 MouseArea {
                                     anchors.fill: parent
+                                    cursorShape: Qt.CrossCursor
+                                    preventStealing: true
                                     function pick(mx, my) {
                                         colorPicker.sat = Math.max(0, Math.min(1, mx / svCanvas.width))
                                         colorPicker.val = Math.max(0, Math.min(1, 1 - my / svCanvas.height))
@@ -837,6 +866,8 @@ Item {
                                 }
                                 MouseArea {
                                     anchors.fill: parent
+                                    cursorShape: Qt.SizeHorCursor
+                                    preventStealing: true
                                     function pick(mx) {
                                         colorPicker.hue = Math.max(0, Math.min(1, mx / hueStrip.width))
                                         colorPicker.applyColor()
@@ -1120,6 +1151,8 @@ Item {
                 anchors.fill: parent
                 contentHeight: debugRootCol.implicitHeight + 32
                 clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                pixelAligned: true
                 ScrollBar.vertical: ScrollBar {}
                 Column {
                     id: debugRootCol

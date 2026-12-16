@@ -136,6 +136,9 @@ bool RefreshHotkeys(HWND hWnd, bool force = false);
 extern std::atomic<bool> g_forceRedraw;
 extern std::atomic<bool> g_keybindAssignmentActive;
 void NotifyBackendCrosshairChanged();
+// Saves the active profile + settings ~400 ms after the last call (coalesced).
+// Main/GUI thread only.
+void ScheduleSave();
 void NotifyBackendUpdateStatusChanged();
 
 // Monitor helpers. Indices follow EnumDisplayMonitors order.

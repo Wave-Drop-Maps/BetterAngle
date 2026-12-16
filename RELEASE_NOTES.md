@@ -1,3 +1,10 @@
+### BetterAngle Pro v7.1.0
+- **Faster: no more freezes on hotkeys and clicks**. The confirmation beeps (crosshair toggle, reset angle) used to stop the dashboard and HUD until the sound finished, up to 80 ms each time. They now play in the background.
+- **Faster: crosshair hotkey no longer writes to disk straight away**. Toggling the crosshair with its hotkey saved both JSON files on the spot. It now uses the same short, combined save as the dashboard sliders.
+- **Fix: Colour picker handles jumped while dragging**. Each change was read back as 8-bit RGB, which lost the hue near black and white. The picker now keeps its own hue/saturation/value while you drag.
+- **UI: Clearer response to input**. Buttons shrink slightly when pressed and fade on hover. Slider handles grow while held. Switches fade between on and off. Buttons, tabs, dropdowns, sliders and switches show a hand cursor.
+- **UI: Scrolling stops at the ends** instead of bouncing past them.
+- **Startup: smaller image decoding**. The title-bar logo is decoded at icon size and the loading-screen art is decoded in the background, so the window appears sooner. The loading screen is unchanged.
 ### BetterAngle Pro v7.0.2
 - **Moved to the Wave Drop Maps organization**. BetterAngle now lives at `github.com/Wave-Drop-Maps/BetterAngle`. The updater, installer and README use the new address.
 - **Cleanup**: Removed one-off logo scripts, an unused release script and an out-of-date local build script. The development policy is now `CONTRIBUTING.md`, and the README has been rewritten.

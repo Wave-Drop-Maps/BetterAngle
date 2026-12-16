@@ -119,6 +119,9 @@ Window {
             source: "qrc:/assets/logo.png"
             width: 24
             height: 24
+            // The PNG is large; decode it at icon size, not full resolution.
+            sourceSize.width: 48
+            sourceSize.height: 48
             mipmap: true
             smooth: true
             anchors.verticalCenter: parent.verticalCenter
@@ -275,6 +278,9 @@ Window {
             source: "qrc:/assets/loading_" + splashIndex + ".png"
             anchors.fill: parent
             fillMode: Image.PreserveAspectCrop
+            // Decode off the GUI thread so the window and loading bar appear
+            // at once; the art fades in from 0 anyway.
+            asynchronous: true
             smooth: true
             mipmap: true
             opacity: 0
